@@ -4,4 +4,5 @@ import "errors"
 
 var (
 	InternalServerError = errors.New("internal server error")
+	Unauthorized        = errors.New("unauthorized")
 )

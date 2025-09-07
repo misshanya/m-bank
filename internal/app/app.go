@@ -19,6 +19,7 @@ import (
 	userrepo "github.com/misshanya/m-bank/internal/repository/users"
 	tokenservice "github.com/misshanya/m-bank/internal/service/tokens"
 	userservice "github.com/misshanya/m-bank/internal/service/users"
+	"github.com/misshanya/m-bank/internal/transport/http/middleware/auth"
 	userhandler "github.com/misshanya/m-bank/internal/transport/http/v1/users"
 	"github.com/misshanya/m-bank/pkg/crypto"
 	"github.com/valkey-io/valkey-go"
@@ -74,7 +75,9 @@ func New(ctx context.Context, cfg *config.Config, l *slog.Logger) (*App, error) 
 		tokenService,
 	)
 
-	userHandler := userhandler.NewUserHandler(userService)
+	authMiddleware := auth.NewMiddleware(tokenService)
+
+	userHandler := userhandler.NewUserHandler(userService, authMiddleware)
 
 	apiGroup := a.e.Group("/api/v1")
 	userGroup := apiGroup.Group("/user")

@@ -18,3 +18,5 @@ type UserLoginRequest struct {
 	Username string `json:"username" validate:"required,min=3,max=64"`
 	Password string `json:"password" validate:"required,min=8,max=128"`
 }
+
+type UserGetMeResponse User
