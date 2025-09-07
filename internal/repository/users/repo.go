@@ -19,5 +19,6 @@ func entUserToModel(u *ent.User) *models.User {
 		Username:       u.Username,
 		FullName:       u.FullName,
 		HashedPassword: u.Password,
+		Balance:        u.Balance,
 	}
 }

@@ -8,4 +8,5 @@ type User struct {
 	FullName       string
 	Password       string
 	HashedPassword string
+	Balance        int64
 }

@@ -14,6 +14,7 @@ var (
 		{Name: "username", Type: field.TypeString, Unique: true, Size: 32},
 		{Name: "full_name", Type: field.TypeString, Size: 32},
 		{Name: "password", Type: field.TypeString},
+		{Name: "balance", Type: field.TypeInt64, Default: 10000},
 	}
 	// UsersTable holds the schema information for the "users" table.
 	UsersTable = &schema.Table{

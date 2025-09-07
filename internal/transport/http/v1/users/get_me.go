@@ -31,6 +31,7 @@ func (h *userHandler) GetMe(c echo.Context) error {
 		ID:       result.ID,
 		Username: result.Username,
 		FullName: result.FullName,
+		Balance:  result.Balance,
 	}
 	return c.JSON(http.StatusOK, resp)
 }

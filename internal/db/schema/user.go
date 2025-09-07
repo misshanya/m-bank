@@ -30,6 +30,9 @@ func (User) Fields() []ent.Field {
 		field.String("password").
 			Sensitive().
 			NotEmpty(),
+
+		field.Int64("balance").
+			Default(10000),
 	}
 }
 

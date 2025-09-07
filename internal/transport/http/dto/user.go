@@ -6,6 +6,7 @@ type User struct {
 	ID       uuid.UUID `json:"id"`
 	Username string    `json:"username"`
 	FullName string    `json:"full_name,omitempty"`
+	Balance  int64     `json:"balance"`
 }
 
 type UserRegisterRequest struct {
