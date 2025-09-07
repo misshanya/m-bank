@@ -1,0 +1,9 @@
+.env
+
+.idea
+.vscode
+
+*.log
+
+docker-compose.dev.yml
+Dockerfile.dev
