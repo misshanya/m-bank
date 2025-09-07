@@ -22,6 +22,7 @@ type tokenService interface {
 
 	GenerateRefresh(ctx context.Context, uid uuid.UUID) (*models.Token, error)
 	GetUserByRefresh(ctx context.Context, token string) (uuid.UUID, error)
+	InvalidateRefresh(ctx context.Context, token string) error
 }
 
 type hasher interface {

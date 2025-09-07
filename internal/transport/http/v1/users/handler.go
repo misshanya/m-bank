@@ -13,6 +13,7 @@ import (
 type userService interface {
 	Register(ctx context.Context, user *models.User) (*userservice.RegisterResult, error)
 	Login(ctx context.Context, user *models.User) (*userservice.LoginResult, error)
+	RefreshTokens(ctx context.Context, oldRefresh *models.Token) (*userservice.RefreshTokensResult, error)
 	GetByID(ctx context.Context, uid uuid.UUID) (*models.User, error)
 }
 
@@ -40,6 +41,7 @@ func NewUserHandler(
 func (h *userHandler) Setup(router *echo.Group) {
 	router.POST("/register", h.Register)
 	router.POST("/login", h.Login)
+	router.POST("/token/refresh", h.RefreshTokens)
 
 	router.GET("", h.GetMe, h.authMiddleware.RequireAuth)
 }
