@@ -41,5 +41,5 @@ func (h *userHandler) Setup(router *echo.Group) {
 	router.POST("/register", h.Register)
 	router.POST("/login", h.Login)
 
-	router.GET("/", h.GetMe, h.authMiddleware.RequireAuth)
+	router.GET("", h.GetMe, h.authMiddleware.RequireAuth)
 }

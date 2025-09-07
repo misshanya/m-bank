@@ -156,6 +156,7 @@ func (a *App) initValkey() error {
 // initEcho sets up a new Echo instance with logger
 func (a *App) initEcho() {
 	a.e = echo.New()
+	a.e.Pre(middleware.RemoveTrailingSlash())
 	a.e.Use(middleware.RequestLoggerWithConfig(middleware.RequestLoggerConfig{
 		LogStatus:   true,
 		LogURI:      true,
