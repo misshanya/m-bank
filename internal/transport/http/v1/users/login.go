@@ -51,6 +51,7 @@ func (h *userHandler) Login(c echo.Context) error {
 			Value:    result.AccessToken.Value,
 			HttpOnly: true,
 			Expires:  result.AccessToken.ExpiresAt,
+			Path:     "/",
 		},
 	)
 	c.SetCookie(
@@ -59,6 +60,7 @@ func (h *userHandler) Login(c echo.Context) error {
 			Value:    result.RefreshToken.Value,
 			HttpOnly: true,
 			Expires:  result.RefreshToken.ExpiresAt,
+			Path:     "/",
 		},
 	)
 
