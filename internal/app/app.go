@@ -18,9 +18,12 @@ import (
 	tokenrepo "github.com/misshanya/m-bank/internal/repository/tokens"
 	userrepo "github.com/misshanya/m-bank/internal/repository/users"
 	tokenservice "github.com/misshanya/m-bank/internal/service/tokens"
+	transactionservice "github.com/misshanya/m-bank/internal/service/transactions"
 	userservice "github.com/misshanya/m-bank/internal/service/users"
 	"github.com/misshanya/m-bank/internal/transport/http/middleware/auth"
+	transactionhandler "github.com/misshanya/m-bank/internal/transport/http/v1/transactions"
 	userhandler "github.com/misshanya/m-bank/internal/transport/http/v1/users"
+	"github.com/misshanya/m-bank/internal/uow"
 	"github.com/misshanya/m-bank/pkg/crypto"
 	"github.com/valkey-io/valkey-go"
 )
@@ -59,6 +62,8 @@ func New(ctx context.Context, cfg *config.Config, l *slog.Logger) (*App, error) 
 	tokenRepo := tokenrepo.NewTokenRepo(a.valkeyClient)
 	userRepo := userrepo.NewUserRepo(a.entClient)
 
+	uowProvider := uow.NewEntUnitOfWorkProvider(a.entClient)
+
 	tokenService := tokenservice.NewTokenService(
 		l,
 		tokenRepo,
@@ -74,15 +79,23 @@ func New(ctx context.Context, cfg *config.Config, l *slog.Logger) (*App, error) 
 		hasher,
 		tokenService,
 	)
+	transactionService := transactionservice.NewTransactionService(
+		l,
+		userRepo,
+		uowProvider,
+	)
 
 	authMiddleware := auth.NewMiddleware(tokenService)
 
 	userHandler := userhandler.NewUserHandler(userService, authMiddleware)
+	transactionHandler := transactionhandler.NewTransactionHandler(transactionService, authMiddleware)
 
 	apiGroup := a.e.Group("/api/v1")
 	userGroup := apiGroup.Group("/user")
+	transactionGroup := apiGroup.Group("/transaction")
 
 	userHandler.Setup(userGroup)
+	transactionHandler.Setup(transactionGroup)
 
 	return a, nil
 }
