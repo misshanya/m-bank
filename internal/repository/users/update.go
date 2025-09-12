@@ -14,6 +14,7 @@ func (r *userRepo) Update(ctx context.Context, user *models.User) error {
 		SetUsername(user.Username).
 		SetFullName(user.FullName).
 		SetPassword(user.HashedPassword).
+		SetBalance(user.Balance).
 		Save(ctx)
 
 	if ent.IsNotFound(err) {
