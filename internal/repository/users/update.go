@@ -13,7 +13,7 @@ func (r *userRepo) Update(ctx context.Context, user *models.User) error {
 		UpdateOneID(user.ID).
 		SetUsername(user.Username).
 		SetFullName(user.FullName).
-		SetPassword(user.Password).
+		SetPassword(user.HashedPassword).
 		Save(ctx)
 
 	if ent.IsNotFound(err) {
