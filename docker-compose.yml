@@ -1,6 +1,5 @@
 volumes:
   db_data:
-  valkey_data:
 
 services:
   backend:
