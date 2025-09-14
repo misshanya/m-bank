@@ -30,12 +30,16 @@ func (h *transactionHandler) Transfer(c echo.Context) error {
 	}
 
 	transaction := models.Transaction{
-		FromUser: userID,
-		ToUser:   req.ToUser,
-		Amount:   req.Amount,
+		FromUser: &models.User{
+			ID: userID,
+		},
+		ToUser: &models.User{
+			ID: req.ToUser,
+		},
+		Amount: req.Amount,
 	}
 
-	err := h.service.Transfer(c.Request().Context(), transaction)
+	result, err := h.service.Transfer(c.Request().Context(), transaction)
 	switch {
 	case errors.Is(err, errorz.UserNotFound):
 		return c.JSON(http.StatusNotFound, dto.HTTPStatus{
@@ -54,5 +58,21 @@ func (h *transactionHandler) Transfer(c echo.Context) error {
 		})
 	}
 
-	return c.NoContent(http.StatusCreated)
+	resp := &dto.TransactionTransferResponse{
+		ID: result.TransactionID,
+		FromUser: &dto.User{
+			ID:       result.FromUser.ID,
+			Username: result.FromUser.Username,
+			FullName: result.FromUser.FullName,
+			Balance:  result.FromUser.Balance,
+		},
+		ToUser: &dto.User{
+			ID:       result.ToUser.ID,
+			Username: result.ToUser.Username,
+			FullName: result.ToUser.FullName,
+			Balance:  result.ToUser.Balance,
+		},
+		Amount: result.Amount,
+	}
+	return c.JSON(http.StatusCreated, resp)
 }

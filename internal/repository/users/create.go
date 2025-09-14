@@ -6,6 +6,7 @@ import (
 	"github.com/misshanya/m-bank/internal/db/ent"
 	"github.com/misshanya/m-bank/internal/errorz"
 	"github.com/misshanya/m-bank/internal/models"
+	"github.com/misshanya/m-bank/internal/repository/mappers"
 )
 
 func (r *userRepo) Create(ctx context.Context, user models.User) (*models.User, error) {
@@ -15,7 +16,6 @@ func (r *userRepo) Create(ctx context.Context, user models.User) (*models.User, 
 		SetUsername(user.Username).
 		SetFullName(user.FullName).
 		Save(ctx)
-
 	if err != nil {
 		if ent.IsConstraintError(err) {
 			return nil, errorz.UserAlreadyExists
@@ -23,5 +23,5 @@ func (r *userRepo) Create(ctx context.Context, user models.User) (*models.User, 
 		return nil, err
 	}
 
-	return entUserToModel(created), nil
+	return mappers.EntUserToModel(created), nil
 }

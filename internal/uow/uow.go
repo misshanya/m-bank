@@ -7,6 +7,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/misshanya/m-bank/internal/db/ent"
 	"github.com/misshanya/m-bank/internal/models"
+	transactionrepo "github.com/misshanya/m-bank/internal/repository/transactions"
 	userrepo "github.com/misshanya/m-bank/internal/repository/users"
 )
 
@@ -18,8 +19,14 @@ type userRepo interface {
 	Delete(ctx context.Context, id uuid.UUID) error
 }
 
+type transactionRepo interface {
+	Create(ctx context.Context, transaction models.Transaction) (*models.Transaction, error)
+	GetByID(ctx context.Context, id uuid.UUID) (*models.Transaction, error)
+}
+
 type UOW interface {
 	UserRepo() userRepo
+	TransactionRepo() transactionRepo
 	Commit() error
 	Rollback() error
 }
@@ -27,7 +34,8 @@ type UOW interface {
 type entUnitOfWork struct {
 	tx *ent.Tx
 
-	userRepo userRepo
+	userRepo        userRepo
+	transactionRepo transactionRepo
 }
 
 type entUnitOfWorkProvider struct {
@@ -56,6 +64,13 @@ func (u *entUnitOfWork) UserRepo() userRepo {
 		u.userRepo = userrepo.NewUserRepo(u.tx.Client())
 	}
 	return u.userRepo
+}
+
+func (u *entUnitOfWork) TransactionRepo() transactionRepo {
+	if u.transactionRepo == nil {
+		u.transactionRepo = transactionrepo.NewTransactionRepo(u.tx.Client())
+	}
+	return u.transactionRepo
 }
 
 func (u *entUnitOfWork) Commit() error {

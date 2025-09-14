@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/google/uuid"
+	"github.com/misshanya/m-bank/internal/db/ent/transaction"
 	"github.com/misshanya/m-bank/internal/db/ent/user"
 )
 
@@ -64,6 +65,36 @@ func (_c *UserCreate) SetNillableID(v *uuid.UUID) *UserCreate {
 		_c.SetID(*v)
 	}
 	return _c
+}
+
+// AddSentTransactionIDs adds the "sent_transactions" edge to the Transaction entity by IDs.
+func (_c *UserCreate) AddSentTransactionIDs(ids ...uuid.UUID) *UserCreate {
+	_c.mutation.AddSentTransactionIDs(ids...)
+	return _c
+}
+
+// AddSentTransactions adds the "sent_transactions" edges to the Transaction entity.
+func (_c *UserCreate) AddSentTransactions(v ...*Transaction) *UserCreate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddSentTransactionIDs(ids...)
+}
+
+// AddReceivedTransactionIDs adds the "received_transactions" edge to the Transaction entity by IDs.
+func (_c *UserCreate) AddReceivedTransactionIDs(ids ...uuid.UUID) *UserCreate {
+	_c.mutation.AddReceivedTransactionIDs(ids...)
+	return _c
+}
+
+// AddReceivedTransactions adds the "received_transactions" edges to the Transaction entity.
+func (_c *UserCreate) AddReceivedTransactions(v ...*Transaction) *UserCreate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddReceivedTransactionIDs(ids...)
 }
 
 // Mutation returns the UserMutation object of the builder.
@@ -190,6 +221,38 @@ func (_c *UserCreate) createSpec() (*User, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Balance(); ok {
 		_spec.SetField(user.FieldBalance, field.TypeInt64, value)
 		_node.Balance = value
+	}
+	if nodes := _c.mutation.SentTransactionsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   user.SentTransactionsTable,
+			Columns: []string{user.SentTransactionsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(transaction.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.ReceivedTransactionsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   user.ReceivedTransactionsTable,
+			Columns: []string{user.ReceivedTransactionsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(transaction.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec
 }

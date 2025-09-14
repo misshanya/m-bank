@@ -8,6 +8,7 @@ import (
 	"github.com/misshanya/m-bank/internal/db/ent/user"
 	"github.com/misshanya/m-bank/internal/errorz"
 	"github.com/misshanya/m-bank/internal/models"
+	"github.com/misshanya/m-bank/internal/repository/mappers"
 )
 
 func (r *userRepo) GetByID(ctx context.Context, id uuid.UUID) (*models.User, error) {
@@ -15,7 +16,6 @@ func (r *userRepo) GetByID(ctx context.Context, id uuid.UUID) (*models.User, err
 		Query().
 		Where(user.ID(id)).
 		Only(ctx)
-
 	if err != nil {
 		if ent.IsNotFound(err) {
 			return nil, errorz.UserNotFound
@@ -23,5 +23,5 @@ func (r *userRepo) GetByID(ctx context.Context, id uuid.UUID) (*models.User, err
 		return nil, err
 	}
 
-	return entUserToModel(u), nil
+	return mappers.EntUserToModel(u), nil
 }

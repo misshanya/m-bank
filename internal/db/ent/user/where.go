@@ -4,6 +4,7 @@ package user
 
 import (
 	"entgo.io/ent/dialect/sql"
+	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/google/uuid"
 	"github.com/misshanya/m-bank/internal/db/ent/predicate"
 )
@@ -306,6 +307,52 @@ func BalanceLT(v int64) predicate.User {
 // BalanceLTE applies the LTE predicate on the "balance" field.
 func BalanceLTE(v int64) predicate.User {
 	return predicate.User(sql.FieldLTE(FieldBalance, v))
+}
+
+// HasSentTransactions applies the HasEdge predicate on the "sent_transactions" edge.
+func HasSentTransactions() predicate.User {
+	return predicate.User(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, true, SentTransactionsTable, SentTransactionsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasSentTransactionsWith applies the HasEdge predicate on the "sent_transactions" edge with a given conditions (other predicates).
+func HasSentTransactionsWith(preds ...predicate.Transaction) predicate.User {
+	return predicate.User(func(s *sql.Selector) {
+		step := newSentTransactionsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasReceivedTransactions applies the HasEdge predicate on the "received_transactions" edge.
+func HasReceivedTransactions() predicate.User {
+	return predicate.User(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, true, ReceivedTransactionsTable, ReceivedTransactionsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasReceivedTransactionsWith applies the HasEdge predicate on the "received_transactions" edge with a given conditions (other predicates).
+func HasReceivedTransactionsWith(preds ...predicate.Transaction) predicate.User {
+	return predicate.User(func(s *sql.Selector) {
+		step := newReceivedTransactionsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
 }
 
 // And groups predicates with the AND operator between them.

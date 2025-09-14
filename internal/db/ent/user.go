@@ -24,8 +24,40 @@ type User struct {
 	// Password holds the value of the "password" field.
 	Password string `json:"-"`
 	// Balance holds the value of the "balance" field.
-	Balance      int64 `json:"balance,omitempty"`
+	Balance int64 `json:"balance,omitempty"`
+	// Edges holds the relations/edges for other nodes in the graph.
+	// The values are being populated by the UserQuery when eager-loading is set.
+	Edges        UserEdges `json:"edges"`
 	selectValues sql.SelectValues
+}
+
+// UserEdges holds the relations/edges for other nodes in the graph.
+type UserEdges struct {
+	// SentTransactions holds the value of the sent_transactions edge.
+	SentTransactions []*Transaction `json:"sent_transactions,omitempty"`
+	// ReceivedTransactions holds the value of the received_transactions edge.
+	ReceivedTransactions []*Transaction `json:"received_transactions,omitempty"`
+	// loadedTypes holds the information for reporting if a
+	// type was loaded (or requested) in eager-loading or not.
+	loadedTypes [2]bool
+}
+
+// SentTransactionsOrErr returns the SentTransactions value or an error if the edge
+// was not loaded in eager-loading.
+func (e UserEdges) SentTransactionsOrErr() ([]*Transaction, error) {
+	if e.loadedTypes[0] {
+		return e.SentTransactions, nil
+	}
+	return nil, &NotLoadedError{edge: "sent_transactions"}
+}
+
+// ReceivedTransactionsOrErr returns the ReceivedTransactions value or an error if the edge
+// was not loaded in eager-loading.
+func (e UserEdges) ReceivedTransactionsOrErr() ([]*Transaction, error) {
+	if e.loadedTypes[1] {
+		return e.ReceivedTransactions, nil
+	}
+	return nil, &NotLoadedError{edge: "received_transactions"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -95,6 +127,16 @@ func (_m *User) assignValues(columns []string, values []any) error {
 // This includes values selected through modifiers, order, etc.
 func (_m *User) Value(name string) (ent.Value, error) {
 	return _m.selectValues.Get(name)
+}
+
+// QuerySentTransactions queries the "sent_transactions" edge of the User entity.
+func (_m *User) QuerySentTransactions() *TransactionQuery {
+	return NewUserClient(_m.config).QuerySentTransactions(_m)
+}
+
+// QueryReceivedTransactions queries the "received_transactions" edge of the User entity.
+func (_m *User) QueryReceivedTransactions() *TransactionQuery {
+	return NewUserClient(_m.config).QueryReceivedTransactions(_m)
 }
 
 // Update returns a builder for updating this User.

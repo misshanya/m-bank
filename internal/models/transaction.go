@@ -3,7 +3,8 @@ package models
 import "github.com/google/uuid"
 
 type Transaction struct {
-	FromUser uuid.UUID
-	ToUser   uuid.UUID
+	ID       uuid.UUID
+	FromUser *User
+	ToUser   *User
 	Amount   int64
 }

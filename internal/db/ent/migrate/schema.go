@@ -8,6 +8,33 @@ import (
 )
 
 var (
+	// TransactionsColumns holds the columns for the "transactions" table.
+	TransactionsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID, Unique: true},
+		{Name: "amount", Type: field.TypeInt64},
+		{Name: "transaction_from_user", Type: field.TypeUUID},
+		{Name: "transaction_to_user", Type: field.TypeUUID},
+	}
+	// TransactionsTable holds the schema information for the "transactions" table.
+	TransactionsTable = &schema.Table{
+		Name:       "transactions",
+		Columns:    TransactionsColumns,
+		PrimaryKey: []*schema.Column{TransactionsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "transactions_users_from_user",
+				Columns:    []*schema.Column{TransactionsColumns[2]},
+				RefColumns: []*schema.Column{UsersColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+			{
+				Symbol:     "transactions_users_to_user",
+				Columns:    []*schema.Column{TransactionsColumns[3]},
+				RefColumns: []*schema.Column{UsersColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+	}
 	// UsersColumns holds the columns for the "users" table.
 	UsersColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID, Unique: true},
@@ -24,9 +51,12 @@ var (
 	}
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
+		TransactionsTable,
 		UsersTable,
 	}
 )
 
 func init() {
+	TransactionsTable.ForeignKeys[0].RefTable = UsersTable
+	TransactionsTable.ForeignKeys[1].RefTable = UsersTable
 }

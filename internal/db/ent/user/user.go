@@ -4,6 +4,7 @@ package user
 
 import (
 	"entgo.io/ent/dialect/sql"
+	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/google/uuid"
 )
 
@@ -20,8 +21,26 @@ const (
 	FieldPassword = "password"
 	// FieldBalance holds the string denoting the balance field in the database.
 	FieldBalance = "balance"
+	// EdgeSentTransactions holds the string denoting the sent_transactions edge name in mutations.
+	EdgeSentTransactions = "sent_transactions"
+	// EdgeReceivedTransactions holds the string denoting the received_transactions edge name in mutations.
+	EdgeReceivedTransactions = "received_transactions"
 	// Table holds the table name of the user in the database.
 	Table = "users"
+	// SentTransactionsTable is the table that holds the sent_transactions relation/edge.
+	SentTransactionsTable = "transactions"
+	// SentTransactionsInverseTable is the table name for the Transaction entity.
+	// It exists in this package in order to avoid circular dependency with the "transaction" package.
+	SentTransactionsInverseTable = "transactions"
+	// SentTransactionsColumn is the table column denoting the sent_transactions relation/edge.
+	SentTransactionsColumn = "transaction_from_user"
+	// ReceivedTransactionsTable is the table that holds the received_transactions relation/edge.
+	ReceivedTransactionsTable = "transactions"
+	// ReceivedTransactionsInverseTable is the table name for the Transaction entity.
+	// It exists in this package in order to avoid circular dependency with the "transaction" package.
+	ReceivedTransactionsInverseTable = "transactions"
+	// ReceivedTransactionsColumn is the table column denoting the received_transactions relation/edge.
+	ReceivedTransactionsColumn = "transaction_to_user"
 )
 
 // Columns holds all SQL columns for user fields.
@@ -82,4 +101,46 @@ func ByPassword(opts ...sql.OrderTermOption) OrderOption {
 // ByBalance orders the results by the balance field.
 func ByBalance(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldBalance, opts...).ToFunc()
+}
+
+// BySentTransactionsCount orders the results by sent_transactions count.
+func BySentTransactionsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newSentTransactionsStep(), opts...)
+	}
+}
+
+// BySentTransactions orders the results by sent_transactions terms.
+func BySentTransactions(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newSentTransactionsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByReceivedTransactionsCount orders the results by received_transactions count.
+func ByReceivedTransactionsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newReceivedTransactionsStep(), opts...)
+	}
+}
+
+// ByReceivedTransactions orders the results by received_transactions terms.
+func ByReceivedTransactions(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newReceivedTransactionsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+func newSentTransactionsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(SentTransactionsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, true, SentTransactionsTable, SentTransactionsColumn),
+	)
+}
+func newReceivedTransactionsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(ReceivedTransactionsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, true, ReceivedTransactionsTable, ReceivedTransactionsColumn),
+	)
 }
