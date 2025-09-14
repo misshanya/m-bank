@@ -20,6 +20,7 @@ func (s *userService) Login(ctx context.Context, inputUser *models.User) (*Login
 			s.l.Warn("user not found to log in",
 				"username", inputUser.Username,
 			)
+			return nil, errorz.InvalidCredentials
 		} else {
 			s.l.Error("failed to get user from repo",
 				"username", inputUser.Username,
