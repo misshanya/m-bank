@@ -29,7 +29,6 @@ func (s *userService) Register(ctx context.Context, user *models.User) (*Registe
 	if err != nil {
 		s.l.Error("failed to create user",
 			"error", err,
-			"username", user.Username,
 		)
 		return nil, fmt.Errorf("failed to create user: %w", err)
 	}
